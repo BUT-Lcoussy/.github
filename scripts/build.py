@@ -22,7 +22,7 @@ LANG_EXCLUDE = {"Jupyter Notebook", "Makefile", "QMake"}
 
 EMAIL = "coussy.leandre+githubprofile@gmail.com"  # used by the mailto link in profile/README.md
 PILLS = [("back", "github.com/Cleler"), ("mail", "Email me")]
-HEADER_H = 284
+HEADER_H = 230
 
 # year -> [(category heading, [project slug, ...])]; a category fills exactly one row
 YEARS = [
@@ -103,8 +103,8 @@ def header(repo_count: int):
                              ("3 years of projects · By Léandre Coussy", "ac")],
                       cmd="git push --mirror github", done=f"→ {repo_count} repositories mirrored",
                       net=net, net_done=done, cycle=cycle, hold=hold,
-                      label="But Informatique — 3 Years of university projects by Léandre Coussy · Back to github.com/Cleler · Email me")
-        return c.add_pills(out, t, PILLS, 230)
+                      label="But Informatique — 3 Years of university projects by Léandre Coussy")
+        return c.open_bottom(out, HEADER_H)
     return build
 
 
@@ -148,6 +148,8 @@ def main() -> None:
     except Exception as e:
         print(f"warn: github api unavailable ({e})")
     k.write(OUT, "header", header(len(repos) or len(PROJECTS)))
+    k.write(OUT, "footer-profile", c.footer(PILLS, 0))
+    k.write(OUT, "footer-email", c.footer(PILLS, 1))
     k.write(OUT, "mirror", mirror)
     for name in TITLES:
         k.write(OUT, f"title-{slug_of(name)}", c.title(name))

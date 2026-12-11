@@ -238,16 +238,55 @@ def motif_dig(t):
     return "".join(css), "".join(body)
 
 
-# ------------------------------------------------------------------ pills inside the header card
-def add_pills(svg_text: str, t: dict, pills: list[tuple[str, str]], y: float) -> str:
-    """Draw link pills (icon, text) in a row at height y, inside an already built svg."""
-    css = (f".pl{{fill:{t['card']};stroke:{t['border']}}}"
-           f".ic{{fill:none;stroke:{t['ac']};stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}}")
-    body, x = [], 36
-    for icon, text in pills:
-        w = int(46 + len(text) * 7.3)
-        body.append(f'<g transform="translate({x},{y})"><rect class="pl" x=".5" y=".5" width="{w - 1}" height="31" rx="15.5"/>'
-                    f'<g class="ic" transform="translate(20,16)">{k.ICONS[icon]}</g>'
-                    f'<text x="35" y="20.5" class="fg" font-size="12.5">{escape(text)}</text></g>')
-        x += w + 10
-    return svg_text.replace("</style>", css + "</style>", 1).replace("</svg>", "".join(body) + "</svg>")
+# ------------------------------------------------------------------ header card with clickable pills
+# An SVG shown through <img> cannot hold links, so the header card is cut in three images that the README
+# stacks seamlessly: the card without its bottom edge, then a footer strip split in two halves (one link each).
+FOOTER_H = 52
+PILL_GAP = 10
+
+
+def _pill_w(text: str) -> int:
+    return int(46 + len(text) * 7.3)
+
+
+def open_bottom(svg_text: str, h: int) -> str:
+    """Replace the hero's card by the same card without its bottom edge."""
+    old = f'<rect class="card" x=".5" y=".5" width="{W - 1}" height="{h - 1}" rx="12"/>'
+    new = f'<path class="card" d="M.5 {h}V12.5a12 12 0 0 1 12-12H{W - 12.5}a12 12 0 0 1 12 12V{h}"/>'
+    assert old in svg_text
+    return svg_text.replace(old, new, 1)
+
+
+def footer_split(pills: list[tuple[str, str]]) -> int:
+    """x where the footer is cut: just after the first pill."""
+    return 36 + _pill_w(pills[0][1]) + PILL_GAP // 2
+
+
+def footer(pills: list[tuple[str, str]], part: int):
+    """Bottom strip of the header card; part 0 = left half (first pill), part 1 = right half (other pills)."""
+    cut = footer_split(pills)
+    w = cut if part == 0 else W - cut
+
+    def build(t, mode):
+        F = FOOTER_H
+        if part == 0:
+            fill = f"M.5 0V{F - 12.5}a12 12 0 0 0 12 12H{w}V0z"
+            edge = f"M.5 0V{F - 12.5}a12 12 0 0 0 12 12H{w}"
+            x = 36
+            mine = pills[:1]
+        else:
+            fill = f"M0 0V{F - .5}H{w - 12.5}a12 12 0 0 0 12-12V0z"
+            edge = f"M0 {F - .5}H{w - 12.5}a12 12 0 0 0 12-12V0"
+            x = 36 + _pill_w(pills[0][1]) + PILL_GAP - cut
+            mine = pills[1:]
+        css = (f".pl{{fill:{t['card']};stroke:{t['border']}}}"
+               f".ic{{fill:none;stroke:{t['ac']};stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}}")
+        body = [f'<path d="{fill}" fill="{t["card"]}"/><path d="{edge}" fill="none" stroke="{t["border"]}"/>']
+        for icon, text in mine:
+            pw = _pill_w(text)
+            body.append(f'<g transform="translate({x},6)"><rect class="pl" x=".5" y=".5" width="{pw - 1}" height="31" rx="15.5"/>'
+                        f'<g class="ic" transform="translate(20,16)">{k.ICONS[icon]}</g>'
+                        f'<text x="35" y="20.5" class="fg" font-size="12.5">{escape(text)}</text></g>')
+            x += pw + PILL_GAP
+        return svg(w, F, t, css, "".join(body), ", ".join(text for _, text in mine))
+    return build

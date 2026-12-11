@@ -1,4 +1,5 @@
-<a href="https://github.com/Cleler"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img alt="But Informatique — 3 years of university projects by Léandre Coussy. Back to my profile (github.com/Cleler), email me: coussy.leandre+githubprofile@gmail.com" src="assets/header-light.svg" width="100%"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img alt="But Informatique — 3 years of university projects by Léandre Coussy" src="assets/header-light.svg" width="100%" align="top"></picture><br>
+<a href="https://github.com/Cleler"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-profile-dark.svg"><img alt="Back to my profile (github.com/Cleler)" src="assets/footer-profile-light.svg" width="25.119%" align="top"></picture></a><a href="mailto:coussy.leandre+githubprofile@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-email-dark.svg"><img alt="Email me" src="assets/footer-email-light.svg" width="74.881%" align="top"></picture></a>
 
 <br>
 

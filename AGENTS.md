@@ -51,7 +51,9 @@ The workflow does the same and commits `assets/` when it changed.
    not clickable. Keyframe names must be unique inside one SVG. Prefer `transform`/`opacity`/`fill`.
    Animations must look right at their first frame (screenshots and previews show frame 0).
 8. **Links live in the README**, not in SVGs: wrap the `<picture>` in `<a href>`. A pill drawn inside a card
-   is not clickable on its own.
+   is not clickable on its own. To put clickable pills *inside* a card, cut the card into stacked images (see the
+   header below): images use `align="top"` and sit side by side with no whitespace between the `<a>` tags, widths in
+   `%` that add up to 100, so the seams are invisible.
 9. **Project cards**: `project(name, desc, langs, motif, cw, ch)`.
    - `name`: repo name without the `BUT-N-` prefix, and without `SAE-`/`Pro-` when the category already says it.
    - Languages come from the GitHub API (`repo_langs`: ≥ 5 % of the code, max 3, noise like Makefile/Dockerfile/HTML/CSS excluded).
@@ -83,6 +85,9 @@ overflow in the narrow 272 px cards, and at the first animation frame. Validate 
   `git push --mirror`. Year → category (`SAE`, `Tutored project - <name>`, `Others`) → cards.
 - `scripts/cards.py` holds what only this profile needs: headings (`title`, `subtitle`), `project`, `langs`,
   the motifs for AI_Classification / Graphql-Golang / LogBase / Warms, and `add_pills` (links drawn in the header card).
-- The header is clickable as a whole (→ `github.com/Cleler`); the e-mail (`EMAIL` in `build.py`) only appears in its alt text.
+- The header card is cut in three images so its two pills are real links: `header-*` (card without its bottom edge),
+  then `footer-profile-*` (→ `github.com/Cleler`) and `footer-email-*` (→ `mailto:`, address in `EMAIL`/README) side by side.
+  Drawing code: `open_bottom` and `footer` in `cards.py`. If a pill changes width, update the `%` widths in the README
+  (`footer_split` in `cards.py` gives the cut: first pill width + 41 px, out of 840).
 - Graphql-Golang: the default branch only contains a Dockerfile, the code is on `feat/*` branches, hence `FIXED_LANGS`.
 - The workflow runs weekly (Monday 06:00 UTC) and on pushes touching `scripts/**`.
