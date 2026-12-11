@@ -290,3 +290,18 @@ def footer(pills: list[tuple[str, str]], part: int):
             x += pw + PILL_GAP
         return svg(w, F, t, css, "".join(body), ", ".join(text for _, text in mine))
     return build
+
+
+def follow_cursor(svg_text: str, cmd: str, cycle: float, hold: float) -> str:
+    """svgkit.hero draws the blinking cursor at the end of the full command; make it travel along while it is typed
+    (same keyframes and steps as the hero's `type` clip)."""
+    pct = lambda s: s / cycle * 100
+    cw = len(cmd) * 8.4
+    css = kf("cmove", [(0, "transform:translateX(0)"), (pct(0.3), "transform:translateX(0)"),
+                       (pct(1.4), f"transform:translateX({cw}px)"), (pct(hold), f"transform:translateX({cw}px)"),
+                       (pct(hold + 0.01), "transform:translateX(0)"), (100, "transform:translateX(0)")])
+    css += f".cm{{animation:cmove {cycle}s steps({len(cmd)}) infinite}}"
+    old = f'<rect class="cur ac" x="{54 + len(cmd) * 8.45 + 3}" y="176" width="8" height="14"/>'
+    assert old in svg_text, "hero cursor not found"
+    new = f'<g class="cm"><rect class="cur ac" x="57" y="176" width="8" height="14"/></g>'
+    return svg_text.replace(old, new, 1).replace("</style>", css + "</style>", 1)

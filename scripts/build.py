@@ -104,6 +104,7 @@ def header(repo_count: int):
                       cmd="git push --mirror github", done=f"→ {repo_count} repositories mirrored",
                       net=net, net_done=done, cycle=cycle, hold=hold,
                       label="But Informatique — 3 Years of university projects by Léandre Coussy")
+        out = c.follow_cursor(out, "git push --mirror github", cycle, hold)
         return c.open_bottom(out, HEADER_H)
     return build
 
